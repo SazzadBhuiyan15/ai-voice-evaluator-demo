@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Voice Evaluator Demo</title>
+  <meta name="description" content="A polished demo that simulates speech AI evaluation with rubric scoring, charts, history, and export." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <p class="eyebrow">Speech AI Evaluation</p>
+        <h1>AI Voice Evaluator</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="badge">Demo build</span>
+      <span class="badge badge-soft">No backend needed</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="hero card">
+      <div class="hero-copy">
+        <h2>Score a voice sample like a professional evaluator.</h2>
+        <p>
+          Pick a sample transcript, review the audio placeholder, score four rubric areas,
+          add notes, and export a clean summary. History is saved in your browser.
+        </p>
+        <div class="hero-stats">
+          <div><strong>4</strong><span>Rubric areas</span></div>
+          <div><strong>0 to 100</strong><span>Overall score</span></div>
+          <div><strong>Local</strong><span>History storage</span></div>
+        </div>
+      </div>
+      <div class="overall-panel" aria-live="polite">
+        <p class="panel-label">Overall score</p>
+        <div class="score-ring" id="scoreRing">
+          <span id="overallScore">72</span>
+          <small>/ 100</small>
+        </div>
+        <p class="verdict" id="verdict">Good quality</p>
+        <p class="verdict-note" id="verdictNote">Clear overall, with room to improve naturalness.</p>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="column">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Step 1</p>
+              <h3>Audio sample</h3>
+            </div>
+            <span class="status" id="audioStatus">Sample loaded</span>
+          </div>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload audio placeholder">
+            <div class="drop-icon" aria-hidden="true">+</div>
+            <strong>Upload audio</strong>
+            <span>Drag and drop a file here, or click to choose. This demo reads the file name only.</span>
+            <input type="file" id="audioInput" accept="audio/*" hidden />
+          </div>
+
+          <div class="record-row">
+            <button class="btn btn-secondary" id="recordBtn" type="button">
+              <span class="record-dot" aria-hidden="true"></span>
+              <span id="recordLabel">Record placeholder</span>
+            </button>
+            <button class="btn btn-ghost" id="playBtn" type="button">Play preview</button>
+            <span class="timer" id="timer">00:00</span>
+          </div>
+
+          <div class="waveform" id="waveform" aria-hidden="true"></div>
+          <p class="file-name" id="fileName">No file selected. Using a built in sample.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Step 2</p>
+              <h3>Sample transcript</h3>
+            </div>
+          </div>
+          <label class="field-label" for="sampleSelect">Choose a sample</label>
+          <select id="sampleSelect"></select>
+
+          <div class="transcript-box">
+            <p class="transcript-label">Reference text</p>
+            <p id="referenceText"></p>
+            <p class="transcript-label">Model transcript</p>
+            <p id="modelText"></p>
+            <div class="meta-row">
+              <span id="sampleMeta"></span>
+              <span id="wordMeta"></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Step 3</p>
+              <h3>Evaluator notes</h3>
+            </div>
+          </div>
+          <label class="field-label" for="notes">Notes</label>
+          <textarea id="notes" rows="5" placeholder="Example: Clear consonants, slight pause before the final phrase, natural intonation overall."></textarea>
+          <div class="quick-notes">
+            <button type="button" data-note="Clear pronunciation with natural pacing.">Clear pacing</button>
+            <button type="button" data-note="Minor word error near the end of the sentence.">Minor word error</button>
+            <button type="button" data-note="Intonation sounds slightly robotic in places.">Robotic intonation</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="column">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Rubric</p>
+              <h3>Score each area</h3>
+            </div>
+            <button class="btn btn-ghost btn-small" id="resetScores" type="button">Reset</button>
+          </div>
+          <div id="sliders"></div>
+          <p class="hint">Weights: accuracy 35%, fluency 25%, naturalness 20%, pronunciation 20%.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Visual</p>
+              <h3>Score chart</h3>
+            </div>
+            <div class="segmented" role="group" aria-label="Chart type">
+              <button type="button" class="active" data-chart="radar">Radar</button>
+              <button type="button" data-chart="bar">Bar</button>
+            </div>
+          </div>
+          <canvas id="chart" width="640" height="420" aria-label="Score chart"></canvas>
+        </article>
+
+        <article class="card actions-card">
+          <button class="btn btn-primary" id="saveBtn" type="button">Save evaluation</button>
+          <button class="btn btn-secondary" id="copyBtn" type="button">Copy summary</button>
+          <button class="btn btn-ghost" id="exportBtn" type="button">Export JSON</button>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+          <label class="field-label" for="summaryPreview">Summary preview</label>
+          <textarea id="summaryPreview" rows="7" readonly></textarea>
+        </article>
+      </div>
+    </section>
+
+    <section class="card history-card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Saved locally</p>
+          <h3>Evaluation history</h3>
+        </div>
+        <button class="btn btn-ghost btn-small" id="clearHistory" type="button">Clear history</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <p class="empty" id="historyEmpty">No saved evaluations yet. Score a sample and press Save evaluation.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built as a front end demo for speech AI evaluation workflows. Open index.html to run it.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
